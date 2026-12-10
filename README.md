@@ -182,7 +182,7 @@ secrets:
 | :-- | :-- |
 | pod cron | conteneur `coog-cron-bus` : `ep bus`, `TRYTOND_WEB__LISTEN=0.0.0.0:8001`, `TRYTOND_WEB__CORS=http://<short>-bus` (l'origine vers laquelle la gateway réécrit l'en-tête `Origin`, comme pour coog), `TRYTOND_BUS__ALLOW_SUBSCRIBE=1`, `TRYTOND_BUS__LONG_POLLING_TIMEOUT`, `TRYTOND_DATABASE_NAMES` vide (pas de préchargement du pool : `ep bus` délie les modules coog), sondes `tcpSocket` |
 | Service `<short>-bus` | ClusterIP, port 80 vers le port `bus` des pods cron |
-| configmap coog | `TRYTOND_BUS__ALLOW_SUBSCRIBE=1`, `TRYTOND_BUS__URL_HOST=https://<hôte>/gateway/coog/` |
+| configmap coog | `TRYTOND_BUS__ALLOW_SUBSCRIBE=1`, `TRYTOND_BUS__URL_HOST=https://<hôte>/gateway/coog/` (`https://<hôte>/` en mode edge, voir `frontCore.gateway.edge`) |
 | configmap gateway | `COOG_BUS_URL=http://<short>-bus` |
 | gateway | déployée même sans portail : deployment, service, configmaps et secrets qu'elle lit, route `/gateway/` du VirtualService |
 
@@ -239,17 +239,18 @@ frontCore:
 | :-- | :-- |
 | VirtualService | route `gateway-edge` : `/` vers `<short>-gateway`, sans réécriture, à la place de la route `coog`. Retirées : la route `/gateway/`, la redirection `/doc` vers `/doc/`, les callbacks `/docusign`, `/cryptolog`, `/paybox` et la route `/doc`, que la gateway relaie. Gardées : les portails, les redirections `/sao`, `/sao/` et `/gateway` |
 | configmap gateway | `ROOT_PATH_GATEWAY` = `COOG_GATEWAY_BASE_PATH` sans `/` final. Une valeur posée dans `frontCore.gateway.extraEnvVar.ROOT_PATH_GATEWAY` l'emporte |
+| configmap coog (bus activé) | `TRYTOND_BUS__URL_HOST=https://<hôte>/` : la gateway relaie le RPC de Sao depuis la racine, où le cookie de session est posé, et Sao appelle le bus sous `/<db>/bus`. `COOG_BUS_URL` ne change pas : c'est l'adresse interne du bus |
 | AuthorizationPolicy gateway | deux règles DENY par chemin : `COOG_GATEWAY_BASE_PATH` et ce qu'il contient gardent la liste blanche de la gateway (`frontCore.gateway.istio.whiteList.publicCidr`), le reste prend celle de coog (`backCore.coog.istio.whiteList.publicCidr`) |
 
-- **Prérequis** : `istio.enabled`, `portalV2: true`, une gateway activée (frontCore, un portail ou le bus) et un `COOG_GATEWAY_BASE_PATH` autre que `/`, sinon le rendu échoue. Une image `coog-portal-gateway` qui lit `ROOT_PATH_GATEWAY` (version minimale à préciser, PINTE-30243).
-- **Inchangés** : `BASE_PATH`, `COOG_GATEWAY_BASE_PATH`, `COOG_GATEWAY_URL`, et l'URL du bus annoncée par coog (`https://<hôte>/gateway/coog/`).
+- **Prérequis** : `istio.enabled`, `portalV2: true`, une gateway activée (frontCore, un portail ou le bus) et un `COOG_GATEWAY_BASE_PATH` autre que `/`, sinon le rendu échoue. Une image `coog-portal-gateway` qui lit `ROOT_PATH_GATEWAY` et, avec le bus, envoie `POST /<db>/bus` à `COOG_BUS_URL` (version minimale à préciser, PINTE-30243).
+- **Inchangés** : `BASE_PATH`, `COOG_GATEWAY_BASE_PATH`, `COOG_GATEWAY_URL`, `COOG_BUS_URL`.
 - **AuthorizationPolicy de coog** : inchangée. Derrière la gateway, le filtrage par IP client se fait sur la gateway.
 - **Sonde `httpProbe`** : `https://<hôte>/liveness` traverse la gateway, puis coog.
 
 ### Mise en service
 
 1. Déployer une gateway qui lit `ROOT_PATH_GATEWAY`, puis le chart avec `frontCore.gateway.edge: true`.
-2. Ouvrir Sao par `https://<hôte>/` : connexion, appels RPC et bus fonctionnent.
+2. Ouvrir Sao par `https://<hôte>/` : connexion et appels RPC fonctionnent, et avec le bus un `POST /<db>/bus` reste en attente, puis répond 200.
 3. `https://<hôte>/gateway/` sert le portail API, `/gateway` répond 301, `/sao` répond 307.
 
 ### Retour arrière
