@@ -1073,7 +1073,9 @@ frontCore:
     # and customer-frontend routes, and the /sao and /gateway redirects, stay as they are.
     # Sets ROOT_PATH_GATEWAY (= COOG_GATEWAY_BASE_PATH) on the gateway, and splits its
     # AuthorizationPolicy by path: the API portal keeps the gateway whitelist, the rest
-    # takes coog's. Requires a coog-portal-gateway that reads ROOT_PATH_GATEWAY.
+    # takes coog's. With the bus, coog announces it on the root (TRYTOND_BUS__URL_HOST =
+    # https://<host>/), where the session cookie is scoped. Requires a coog-portal-gateway
+    # that reads ROOT_PATH_GATEWAY.
     edge: false
 
     # -- Configure environement variables for this component
