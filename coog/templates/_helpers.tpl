@@ -183,13 +183,18 @@ Usage: {{- include "coog.gateway.edge.validate" . }}
 {{/*
 URL the coog login announces to Sao for the bus: the gateway route to the bus, on the host
 Sao is served from (the same host as TRYTOND_WEB__CORS). The trailing slash matters: Sao
-resolves "<db>/bus" against it.
+resolves "<db>/bus" against it. In edge mode (frontCore.gateway.edge) the gateway is on /
+and relays Sao's RPC from the root, where the session cookie is scoped: the bus follows.
 Usage: {{ include "backcore.bus.urlHost" . }}
 */}}
 {{- define "backcore.bus.urlHost" -}}
 {{- $mainHost := ternary (default .Values.ingress.host .Values.istio.mainHost) .Values.ingress.host .Values.istio.enabled -}}
+{{- if .Values.frontCore.gateway.edge -}}
+{{- printf "https://%s/" $mainHost -}}
+{{- else -}}
 {{- $basePath := trimSuffix "/" (toString (default "" .Values.frontCore.gateway.extraEnvVar.COOG_GATEWAY_BASE_PATH)) -}}
 {{- printf "https://%s%s/coog/" $mainHost $basePath -}}
+{{- end -}}
 {{- end -}}
 
 

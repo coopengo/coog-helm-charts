@@ -140,4 +140,20 @@ tests:
       - equal:
           path: data.TRYTOND_BUS__URL_HOST
           value: https://acme.example.com/portal-gateway/coog/
+
+  - it: Test bus URL host on the root in edge mode, where the gateway relays Sao's RPC
+    set:
+      istio:
+        enabled: true
+        mainHost: acme.example.com
+      frontCore:
+        gateway:
+          edge: true
+      backCore:
+        bus:
+          enabled: true
+    asserts:
+      - equal:
+          path: data.TRYTOND_BUS__URL_HOST
+          value: https://acme.example.com/
   # [End] Tryton bus
