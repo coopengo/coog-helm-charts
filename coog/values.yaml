@@ -759,6 +759,8 @@ backCore:
     TRYTOND_DEBUG__VIEWS: false
     TRYTOND_DOCUMENT_API__TEMPORARY_UPLOAD_ROOT: /tmp/uploads/
     TRYTOND_REPORT__EXPORT_ROOT_DIR: /workspace/io/batch/report
+    # PTANG-626: max duration (s) of client search / read / export requests (Coog 25.14+), 0 = no limit
+    TRYTOND_REQUEST__TIMEOUT: "0"
     TRYTOND_SEPA_PAYMENT__OUT_DIR: /workspace/io/batch/sepa/sepa_out
     TRYTOND_TZ: Europe/Paris
 
