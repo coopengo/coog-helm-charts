@@ -39,7 +39,6 @@ tests:
             issuer:
               name: letsencrypt
               kind: ClusterIssuer
-              groupName: acme.coog.io
           hosts:
             - coog.local
     asserts:
@@ -64,9 +63,8 @@ tests:
       - equal:
           path: spec.issuerRef.kind
           value: ClusterIssuer
-      - equal:
+      - notExists:
           path: spec.issuerRef.groupName
-          value: acme.coog.io
       - contains:
           path: spec.dnsNames
           content: coog.local
@@ -82,7 +80,6 @@ tests:
             issuer:
               name: letsencrypt
               kind: ClusterIssuer
-              groupName: acme.coog.io
           hosts:
             - coog.local
             - api.coog.local
@@ -115,7 +112,6 @@ tests:
             issuer:
               name: my-issuer
               kind: Issuer
-              groupName: cert-manager.io
           hosts:
             - coog.local
     asserts:
@@ -125,9 +121,8 @@ tests:
       - equal:
           path: spec.issuerRef.kind
           value: Issuer
-      - equal:
+      - notExists:
           path: spec.issuerRef.groupName
-          value: cert-manager.io
 
   - it: Should have correct labels
     set:
@@ -140,18 +135,17 @@ tests:
             issuer:
               name: letsencrypt
               kind: ClusterIssuer
-              groupName: acme.coog.io
           hosts:
             - coog.local
     asserts:
       - equal:
-          path: metadata.label["app.kubernetes.io/name"]
+          path: metadata.labels["app.kubernetes.io/name"]
           value: coog
       - equal:
-          path: metadata.label["app.kubernetes.io/instance"]
+          path: metadata.labels["app.kubernetes.io/instance"]
           value: test
       - equal:
-          path: metadata.label["app.kubernetes.io/managed-by"]
+          path: metadata.labels["app.kubernetes.io/managed-by"]
           value: Helm
 
   - it: Should create certificate in custom Istio namespace
@@ -165,7 +159,6 @@ tests:
             issuer:
               name: letsencrypt
               kind: ClusterIssuer
-              groupName: acme.coog.io
           hosts:
             - coog.local
     asserts:
@@ -184,7 +177,6 @@ tests:
             issuer:
               name: letsencrypt
               kind: ClusterIssuer
-              groupName: acme.coog.io
           hosts:
             - coog.local
     release:

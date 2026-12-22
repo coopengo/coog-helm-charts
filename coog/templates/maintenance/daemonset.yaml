@@ -29,12 +29,6 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop:
-            - ALL
-        privileged: false
-        procMount: Default
         runAsNonRoot: true
       imagePullSecrets:
         - name: {{ (default "docker-registry" (and .Values.imageCredentials .Values.imageCredentials.name)) }}
