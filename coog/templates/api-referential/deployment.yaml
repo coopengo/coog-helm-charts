@@ -38,12 +38,6 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop:
-            - ALL
-        privileged: false
-        procMount: Default
         runAsNonRoot: true
         runAsUser: {{ default .Values.securityContext.runAsUser .Values.apiReferential.securityContext.runAsUser }}
         runAsGroup: {{ default .Values.securityContext.runAsGroup .Values.apiReferential.securityContext.runAsGroup }}
