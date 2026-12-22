@@ -97,7 +97,6 @@ istio:
       create: true
       # Set issuer on certificate
       issuer:
-        groupName: acme.coog.io
         name: "letsencrypt"
         kind: ClusterIssuer
     tls:
